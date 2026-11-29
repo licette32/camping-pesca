@@ -59,11 +59,14 @@ Antes de crear la colección, pushear primero `frontend/public/reconocimientos/m
 | --- | --- |
 | Typecheck | Ejecutado: `npm run typecheck` |
 | Pruebas unitarias nuevas | Ejecutadas: `node --import tsx --test tests/reconocimientos.test.ts` |
-| Creación de colección | Pendiente de ejecutar en Devnet |
-| Emisión junto con `crear_reserva` | Pendiente de ejecutar en Devnet |
-| Reserva sin emisión | Pendiente de ejecutar en Devnet |
-| Rechazo por capacidad | Pendiente de ejecutar en Devnet |
+| Creación de colección | Ejecutada: colección `G4LQpzxzYTSp58bdXFweN5JJX7rn6j5tdz6YESR8GEYU`; tx [636R8SxH…](https://explorer.solana.com/tx/636R8SxH1gB7yPNbJs5Lf9CHvYkSLJniu3yfqvpCQU45996TMoMnsrdUFNPxBKeFudq6diHdbyFLwX5oSxRvbWYK?cluster=devnet) (`CreateCollectionV2`) |
+| Reserva parcela 1 (0→1) con NFT hito 1 | Ejecutada: tx [2QEGP4k8…](https://explorer.solana.com/tx/2QEGP4k8p8UYr6Pe16jTDjrkz1vBfNxkCqzqJf2bzDLJydbkEfDJf9fjQvMoSEZ4w6WNnjRjWoP991YKFrLyYDDo?cluster=devnet); NFT [DnZSzQdwh…](https://explorer.solana.com/address/DnZSzQdwhRB2kzacLaNTMKddHhskUJ8BbMmTsRfhPGY4?cluster=devnet) (`Reconocimiento 1 reserva`) |
+| Reserva parcela 2 (1→2) sin NFT | Ejecutada: tx [3exSWH6Y…](https://explorer.solana.com/tx/3exSWH6YZvgfdZkChda3ABHtXWCgQ8HGXE5jcDU2LXFgT14Cyc6K6AKUs9s1LmiZgXzuuAwVkCxD7koZ7qGCMv2n?cluster=devnet); sin instrucción `create` de Core ni Asset nuevo |
+| Reserva parcela 4 (2→3) con NFT hito 3 | Ejecutada: tx [hmFxP2xf…](https://explorer.solana.com/tx/hmFxP2xfbzEkUWStpXcVHKnqy17FhYWXmP9usiAg2NQU96yRhyUQ3xcPbmh134FUoCaLymdNPfPUA9vVddMJ74a?cluster=devnet); NFT [HQwHPf1c…](https://explorer.solana.com/address/HQwHPf1cTDoseid3T1p9JcWaMiGCb2GJRTCuQMb848wj?cluster=devnet) (`Reconocimiento 3 reservas`) |
+| Rechazo parcela 2 con 5 personas | Rechazo por validación del programa mostrado por la app (capacidad de la parcela 2: 4), no por error de red; mensaje: `CapacidadExcedida: La cantidad de personas excede la capacidad de la parcela` (código 6005). No hay tx fallida confirmada en Explorer |
+| En Explorer del NFT | Propietario de ambos Assets: `G7nYQUQPyMFJv5m5bg7nvZ9XpZanvqM5p4S1TmpWA3HK`. Atributos hito 1: `hito=1`, `cliente=1`, `sector=Muelle Norte`, `negocio=Camping Lago Azul`, `camping=HQueE7eetmJPb8dgvZzA3F7pGbxPwRYXfEScCbKhu38W`. Atributos hito 3: `hito=3`, `cliente=4`, `sector=Muelle Rojo`, `negocio=Camping Lago Azul`, `camping=HQueE7eetmJPb8dgvZzA3F7pGbxPwRYXfEScCbKhu38W`. Congelado: **sí** (`permanentFreezeDelegate.frozen=true`, autoridad `UpdateAuthority`) |
+| Capturas guardadas | `frontend/taller-3-core/evidencias/reserva1.png`, `reserva2.png`, `reserva3.png`, `falloReserva.png` |
 | Pestaña de Pendientes | Implementada desde la spec; **no ejecutada** |
 | Medición de costo de emisión | **No ejecutada** |
 
-Las capturas y salidas de Devnet se guardarán en `frontend/taller-3-core/evidencias/`.
+Nota: `EVCkpvMZhRSFcKTFBdUnBvf4exj88dPopsGawfY7sPXD` es el ID del programa del camping, no la colección Core. Las firmas `2nvHws…`, `3exSWH…` y `4AziMZ…` que se compartieron son reservas sin instrucción de Core; `3exSWH…` corresponde a la fila sin emisión, y las emisiones verificadas están en las firmas `2QEGP4k8…` y `hmFxP2xf…`.
