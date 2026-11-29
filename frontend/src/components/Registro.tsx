@@ -6,6 +6,7 @@ import { NOMBRE_INICIAL } from '../config/interfaz';
 import { leerCamping, type CampingUI } from '../solana/lecturas';
 import { ErrorTransaccion, ErrorConfirmacionPendiente, enlaceTransaccion, traducir, type OpcionesEnvio } from '../solana/tx';
 import { inicializarCamping, crearParcela, crearReserva, modificarReserva, cancelarReserva, cerrarParcela } from '../solana/acciones';
+import { leerConfigCnft, registrarReservaConCnft } from '../solana/reconocimientosCnft';
 
 type Op = 'init' | 'parcela' | 'reservar' | 'modificar' | 'cancelar' | 'cerrar';
 const ops: { id: Op; texto: string }[] = [
@@ -23,11 +24,11 @@ export function Registro({ onCambio, onOcupado }: { onCambio: () => void; onOcup
   const [op, setOp] = useState<Op>('init');
   const [nombre, setNombre] = useState(NOMBRE_INICIAL); const [sector, setSector] = useState('Muelle Norte'); const [capacidad, setCapacidad] = useState('4');
   const [adminCamping, setAdminCamping] = useState(''); const [parcelaId, setParcelaId] = useState('1'); const [reservaId, setReservaId] = useState('1');
-  const [personas, setPersonas] = useState('2'); const [noches, setNoches] = useState('1');
-  const [ocupado, setOcupado] = useState(false); const [fase, setFase] = useState(''); const [firma, setFirma] = useState(''); const [firmaFallida, setFirmaFallida] = useState(''); const [errorOp, setErrorOp] = useState(''); const [aviso, setAviso] = useState('');
+  const [personas, setPersonas] = useState('2'); const [noches, setNoches] = useState('1'); const [walletReconocimiento, setWalletReconocimiento] = useState('');
+  const [ocupado, setOcupado] = useState(false); const [fase, setFase] = useState(''); const [firma, setFirma] = useState(''); const [firmaFallida, setFirmaFallida] = useState(''); const [errorOp, setErrorOp] = useState(''); const [aviso, setAviso] = useState(''); const [detalleExito, setDetalleExito] = useState(''); const [idCnft, setIdCnft] = useState('');
   const ctx = useRef(''); const seq = useRef(0); ctx.current = adminConsulta;
   useEffect(() => { setAdminConsulta(walletDir); setAdminCamping(walletDir); }, [walletDir]);
-  useEffect(() => { seq.current++; setCamping(null); setConsultado(false); setErrorLectura(''); setLeyendo(false); setFirma(''); setFirmaFallida(''); setErrorOp(''); setAviso(''); }, [adminConsulta]);
+  useEffect(() => { seq.current++; setCamping(null); setConsultado(false); setErrorLectura(''); setLeyendo(false); setFirma(''); setFirmaFallida(''); setErrorOp(''); setAviso(''); setDetalleExito(''); setIdCnft(''); }, [adminConsulta]);
   useEffect(() => { onOcupado(ocupado); return () => onOcupado(false); }, [ocupado, onOcupado]);
 
   async function cargar(owner = adminConsulta) {
@@ -38,17 +39,27 @@ export function Registro({ onCambio, onOcupado }: { onCambio: () => void; onOcup
   }
 
   async function ejecutar(e: React.FormEvent) {
-    e.preventDefault(); setOcupado(true); setFase('Preparando operacion...'); setFirma(''); setFirmaFallida(''); setErrorOp(''); setAviso('');
+    e.preventDefault(); setOcupado(true); setFase('Preparando operacion...'); setFirma(''); setFirmaFallida(''); setErrorOp(''); setAviso(''); setDetalleExito(''); setIdCnft('');
     const opciones: OpcionesEnvio = { onEstado: (s) => setFase(s === 'firma' ? 'Revisa la solicitud en tu wallet...' : 'Esperando confirmacion de la red...') };
     try {
-      let r: string;
+      let r: string; let detalle = '';
       if (op === 'init') r = await inicializarCamping(wallet, connection, nombre, opciones);
       else if (op === 'parcela') r = await crearParcela(wallet, connection, sector, Number(capacidad), opciones);
+      else if (op === 'reservar' && walletReconocimiento.trim()) {
+        const config = leerConfigCnft(walletDir);
+        if (!config) throw new Error('Configura el árbol y la colección en la vista cNFTs antes de emitir.');
+        const res = await registrarReservaConCnft(wallet, connection, config, adminCamping || adminConsulta, parcelaId, Number(personas), Number(noches), walletReconocimiento.trim(), opciones);
+        r = res.firma;
+        setIdCnft(res.id ?? '');
+        detalle = res.hito
+          ? `Hito ${res.hito} emitido como cNFT.`
+          : `Sin cNFT: ${res.reservasActivas} reservas activas tras la reserva.`;
+      }
       else if (op === 'reservar') r = await crearReserva(wallet, connection, adminCamping || adminConsulta, parcelaId, Number(personas), Number(noches), opciones);
       else if (op === 'modificar') r = await modificarReserva(wallet, connection, adminCamping || adminConsulta, parcelaId, reservaId, Number(personas), Number(noches), opciones);
       else if (op === 'cancelar') r = await cancelarReserva(wallet, connection, adminCamping || adminConsulta, parcelaId, reservaId, opciones);
       else r = await cerrarParcela(wallet, connection, parcelaId, opciones);
-      setFirma(r); setFase('Operacion confirmada correctamente.'); onCambio();
+      setFirma(r); setDetalleExito(detalle); setFase('Operacion confirmada correctamente.'); onCambio();
       try { await cargar(adminConsulta); } catch { setAviso('Operacion confirmada, pero no se pudo refrescar. Pulsa Consultar camping.'); }
     } catch (err) { setFase(''); setErrorOp(traducir(err)); if (err instanceof ErrorTransaccion || err instanceof ErrorConfirmacionPendiente) setFirmaFallida(err.firma); }
     finally { setOcupado(false); }
@@ -84,12 +95,13 @@ export function Registro({ onCambio, onOcupado }: { onCambio: () => void; onOcup
           {(op==='reservar'||op==='modificar'||op==='cancelar') && <><label>Admin del camping<input value={adminCamping} onChange={e=>setAdminCamping(e.target.value)} required /><span className="help">Para derivar la PDA del camping/parcela.</span></label><label>ID parcela<input value={parcelaId} onChange={e=>setParcelaId(e.target.value)} required /></label></>}
           {(op==='modificar'||op==='cancelar') && <label>ID reserva<input value={reservaId} onChange={e=>setReservaId(e.target.value)} required /></label>}
           {(op==='reservar'||op==='modificar') && <><label>Cantidad personas<input type="number" min={1} max={255} value={personas} onChange={e=>setPersonas(e.target.value)} required /><span className="help">Aporte propio: no debe exceder capacidad de la parcela.</span></label><label>Noches<input type="number" min={1} max={255} value={noches} onChange={e=>setNoches(e.target.value)} required /></label></>}
+          {op==='reservar' && <label>Wallet del reconocimiento (opcional)<input value={walletReconocimiento} onChange={e=>setWalletReconocimiento(e.target.value)} placeholder="Wallet que recibe el cNFT" spellCheck={false} /><span className="help">Si se indica, la reserva y el cNFT van en una sola transacción cuando corresponde.</span></label>}
           {op==='cerrar' && <label>ID parcela<input value={parcelaId} onChange={e=>setParcelaId(e.target.value)} required /><span className="help">Solo admin. Falla si reservas_activas != 0.</span></label>}
           <button className="button primary" type="submit">{ocupado?'Operacion en curso...':ops.find(o=>o.id===op)!.texto}</button>
         </fieldset></form>
         {!wallet.publicKey && <p className="help">Conecta tu wallet para operar.</p>}
         {ocupado && <p className="notice information" role="status">{fase}</p>}
-        {firma && <p className="notice success" role="status"><strong>Operacion confirmada.</strong><br/><a href={enlaceTransaccion(firma)} target="_blank" rel="noreferrer">Ver transaccion en Explorer</a></p>}
+        {firma && <p className="notice success" role="status"><strong>Operacion confirmada.</strong>{detalleExito && <><br/>{detalleExito}</>}{idCnft && <><br/>ID del cNFT: <code className="address">{idCnft}</code></>}<br/><a href={enlaceTransaccion(firma)} target="_blank" rel="noreferrer">Ver transaccion en Explorer</a></p>}
         {errorOp && <p className="notice error" role="alert">{errorOp}{firmaFallida && <><br/><a href={enlaceTransaccion(firmaFallida)} target="_blank" rel="noreferrer">Revisar transaccion en Explorer</a></>}</p>}
         {aviso && <p className="notice subtle">{aviso}</p>}
       </section>
