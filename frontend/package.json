@@ -9,6 +9,8 @@
     "preview": "vite preview",
     "cliente": "node scripts/generar-cliente.mjs",
     "typecheck": "tsc -b",
+    "blink:api": "node --env-file=.env.blink.local --import tsx taller-blinks/servidor.ts",
+    "blink:verificar": "tsc -p taller-blinks/tsconfig.json && npm run verificar",
     "test": "node --import tsx --test tests/*.test.ts",
     "configurar:idl": "node scripts/configurar-idl.mjs",
     "clase:dia3": "node scripts/preparar-clase.mjs dia3",

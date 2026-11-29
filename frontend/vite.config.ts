@@ -5,7 +5,16 @@ export default defineConfig({
   plugins: [react()],
 
   // host: true -> necesario para que Codespaces pueda exponer el puerto
-  server: { host: true, port: 5173, strictPort: true },
+  server: {
+    host: true,
+    port: 5173,
+    strictPort: true,
+    cors: { preflightContinue: true },
+    proxy: {
+      '/actions.json': 'http://127.0.0.1:8787',
+      '/api/actions/': 'http://127.0.0.1:8787',
+    },
+  },
 
   /*
   El cliente que genera Codama consulta process.env para decidir si incluye los

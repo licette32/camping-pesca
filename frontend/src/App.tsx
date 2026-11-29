@@ -22,7 +22,7 @@ export default function App() {
     <aside className="sidebar">
       <a className="brand" href="#" onClick={(e) => e.preventDefault()}><span className="brand-logo"><img src="/logo-camping-pesca.png" alt="Camping de Pesca" /></span><span>Camping de Pesca<span className="brand-caption">SOLANA DEVNET</span></span></a>
       <p className="sidebar-label">CAMPING DE PESCA</p>
-      <nav aria-label="Secciones"><button className={vista === 'conexion' ? 'nav-item selected' : 'nav-item'} disabled={ocupado} onClick={() => setVista('conexion')}><Icono tipo="conexion" /> Conexion</button><button className={vista === 'registro' ? 'nav-item selected' : 'nav-item'} disabled={ocupado} onClick={() => setVista('registro')}><Icono tipo="registro" /> Camping</button></nav>
+      <nav aria-label="Secciones"><button className={vista === 'conexion' ? 'nav-item selected' : 'nav-item'} disabled={ocupado} onClick={() => setVista('conexion')}><Icono tipo="conexion" /> Conexion</button><button className={vista === 'registro' ? 'nav-item selected' : 'nav-item'} disabled={ocupado} onClick={() => setVista('registro')}><Icono tipo="registro" /> Camping</button><a className="nav-item" href="/reserva-rapida">Reserva rápida · Blink</a></nav>
       <div className="sidebar-bottom"><p>Entorno de práctica</p><span>Datos de demostración en Solana Devnet</span></div>
     </aside>
     <div className="main-area">
