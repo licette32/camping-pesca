@@ -175,6 +175,52 @@ npm run build
 
 ---
 
+## Talleres WayLearn · Solana Workshop Week
+
+Este repositorio también contiene las entregas de los talleres de la **Solana Workshop Week** de WayLearn, aplicadas al mismo programa de camping de pesca. `main` es la app base y **cada taller vive en su propia rama independiente**, partiendo de `main`, con un README propio con instalación, evidencias y limitaciones.
+
+- Programa en Devnet: `EVCkpvMZhRSFcKTFBdUnBvf4exj88dPopsGawfY7sPXD`
+- Adaptación: Registro → **Camping**, Cliente → **Parcela**, Venta → **Reserva**. El programa no se modificó; las recompensas se calculan en el frontend y viajan junto con la reserva en una misma transacción.
+
+| Taller | Rama | Qué hace |
+| --- | --- | --- |
+| 1 · Solana Agent | [`taller-1-agent`](https://github.com/licette32/camping-pesca/tree/taller-1-agent) | Agente de solo lectura que consulta el camping, sus parcelas y reservas y responde en lenguaje natural. |
+| 2 · Tokens SPL y Token Extensions | [`taller-2-cashback`](https://github.com/licette32/camping-pesca/tree/taller-2-cashback) | Cashback en un token Token-2022 (noches × tokens por noche) y recuperación con delegado permanente al cancelar. |
+| 3 · NFTs con Metaplex Core | [`taller-3-core`](https://github.com/licette32/camping-pesca/tree/taller-3-core) | Reconocimientos como NFT de Core al alcanzar 1, 3 y 5 reservas activas en una parcela. |
+| 4 · cNFTs con Bubblegum V2 | [`taller-4-cnft`](https://github.com/licette32/camping-pesca/tree/taller-4-cnft) | Los mismos reconocimientos como NFT comprimidos, leídos con DAS. |
+| 5 · Solana Actions y Blinks | [`taller-5-blinks`](https://github.com/licette32/camping-pesca/tree/taller-5-blinks) | Reserva rápida desde un enlace: el servidor prepara la transacción y la wallet firma. |
+
+### Evidencia en Devnet (cuentas públicas)
+
+- **Taller 2:** mint `5kpMtCUJTAXbm89FPbJocL8jsRHUDTEw2dky1EPHRxju` (2 decimales, `permanentDelegate`, `metadataPointer`, `tokenMetadata`).
+- **Taller 3:** colección Core `G4LQpzxzYTSp58bdXFweN5JJX7rn6j5tdz6YESR8GEYU`.
+- **Taller 4:** árbol `5qr7tHtjqW88nDzxpMkwHwHC9DhMU7LV8KSArxJ68wQX` y colección `8YpXNChgcSmY4cSUWrDywJsDWqVVXAHSgHtMwzLZxfB2`.
+- **Taller 5:** reserva firmada desde el Blink, tx `3YVCeYy6ftWdGWNgrMzJjPVshPxCQFJY34rpjaxhKiboBipd9mUutLT22eSSuZmYf8TiLzXBEkfYH4ksn6ZJtVwE`.
+
+Las transacciones de cada prueba, las capturas y lo que **no** se ejecutó están en el README de cada rama.
+
+### Cómo probar un taller
+
+```bash
+git switch taller-3-core        # o la rama que quieras
+cd frontend && npm install && npm run dev
+```
+
+- Taller 1: `cd frontend/agente`, completar `.env` desde `.env.example` y `npx tsx src/prueba.ts`.
+- Taller 4: necesita un RPC de Devnet con DAS (por ejemplo Helius) en `frontend/.env`.
+- Taller 5: dos terminales, `npm run blink:api` y `npm run dev`.
+
+Las claves de API van solo en `.env`, que está ignorado por git. Ningún taller usa claves privadas ni frases semilla.
+
+### Alcance y limitaciones
+
+- Cada rama documenta sus pruebas no ejecutadas (por ejemplo, la pestaña de Pendientes de los talleres 3 y 4, o las pruebas con LiteSVM del Taller 2).
+- El programa no valida reconocimientos ni cashback: esa lógica es del frontend y la red solo valida lo que cada instrucción exige.
+- Hay una prueba heredada de la plantilla (`contrato IDL camping_pesca valido`) que falla en todas las ramas porque espera un Program ID de ejemplo; no se modificó.
+- Todo es de práctica en Devnet y no representa activos con valor.
+
+---
+
 ## Alcance y limitaciones
 
 - Este proyecto es un **prototipo en Devnet** centrado en la gestión de estado y validación de reglas on-chain; pagos/escrow, bases de datos off-chain y auditorías de producción quedan fuera del alcance actual.
